@@ -48,21 +48,6 @@ Database SQLite dibuat otomatis di `App_Data/prestige.db` dan di-seed saat perta
 
 > Jika HTTPS belum dipercaya: `dotnet dev-certs https --trust`
 
-## Deploy ke MonsterASP.NET (command line)
-
-Web Deploy (MSDeploy) sudah terpasang di komputer ini. Langkahnya:
-
-1. Login ke <https://admin.monsterasp.net> → **Websites** → pilih website → **Deploy**.
-2. Di kartu **Visual Studio access**, aktifkan **WebDeploy = Enabled**.
-3. Catat 4 nilai: **Site** (`siteXXXXX`), **WebDeploy URL**, **Username**, dan **Password** (tombol *Show*).
-4. Isi keempat nilai itu di `deploy_to_monsterasp.bat`, lalu jalankan file tersebut.
-
-Script akan melakukan `dotnet publish` lalu `msdeploy -verb:sync` ke folder `/wwwroot` di server.
-Hanya file yang berubah yang akan diunggah pada deploy berikutnya.
-
-> `deploy_to_monsterasp.bat` berisi password dalam teks biasa — jangan di-commit atau dibagikan.
-> File ini sudah masuk `.gitignore`. Dokumentasi: <https://help.monsterasp.net/websites/deploy/command-line>
-
 ## Akun demo (sama dengan seeder Laravel)
 
 | Role | Email | Password |
