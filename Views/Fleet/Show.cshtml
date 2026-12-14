@@ -1,0 +1,57 @@
+@model Car
+@{
+    ViewData["Title"] = Model.Name + " | Surabaya Prestige Motors";
+    var authenticated = User.Identity?.IsAuthenticated == true;
+}
+<div class="mx-auto grid max-w-[1440px] gap-10 px-5 py-12 lg:grid-cols-2 lg:px-12">
+    <div class="card overflow-hidden">
+        <img src="@Model.ImageUrl" alt="@Model.Name" class="w-full object-cover">
+    </div>
+    <div>
+        <partial name="_Flash" />
+        <div class="caps text-bronze">@Model.Brand // @Model.Category</div>
+        <h1 class="mt-2 font-display text-5xl font-extrabold uppercase leading-tight">@Model.Name</h1>
+        <div class="mt-6 overflow-hidden rounded border border-white/5">
+            <div class="flex justify-between bg-carbon/30 px-4 py-3 font-mono text-sm"><span class="text-muted">POWER</span><span class="text-gold">@Model.Hp BHP</span></div>
+            <div class="flex justify-between px-4 py-3 font-mono text-sm"><span class="text-muted">TOP SPEED</span><span class="text-gold">@Model.TopSpeed KM/H</span></div>
+            <div class="flex justify-between bg-carbon/30 px-4 py-3 font-mono text-sm"><span class="text-muted">STATUS</span><span class="text-gold uppercase">@Model.Status</span></div>
+            <div class="flex justify-between px-4 py-3 font-mono text-sm"><span class="text-muted">RATE DAILY</span><span class="text-gold">@Format.Idr(Model.PricePerDay)</span></div>
+        </div>
+
+        @if (Model.Status == "available")
+        {
+            if (authenticated)
+            {
+                <form asp-controller="Fleet" asp-action="Book" asp-route-id="@Model.Id" method="post" class="card mt-8 space-y-4 p-6"
+                      x-data="{ start: '', end: '', price: @((double)Model.PricePerDay),
+                        get days() { if (!this.start || !this.end) return 0; const d = (new Date(this.end) - new Date(this.start)) / 86400000 + 1; return d > 0 ? d : 0; } }">
+                    <div class="caps text-gold">Reserve This Vehicle</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="label">Start Date</label>
+                            <input type="date" name="startDate" x-model="start" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="field" required>
+                        </div>
+                        <div>
+                            <label class="label">End Date</label>
+                            <input type="date" name="endDate" x-model="end" x-bind:min="start" class="field" required>
+                        </div>
+                    </div>
+                    <div class="font-mono text-sm text-muted">
+                        Total: <span class="text-lg font-bold text-gold" x-text="'IDR ' + new Intl.NumberFormat('id-ID').format(days * price)"></span>
+                    </div>
+                    <button class="btn-gold w-full" x-bind:disabled="days === 0">Book Now</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Auth" asp-action="ShowLogin" class="btn-gold mt-8">Login untuk Booking</a>
+            }
+        }
+        else
+        {
+            <div class="mt-8 rounded border border-red-400/40 bg-red-500/10 px-4 py-3 font-mono text-sm text-red-300">Kendaraan sedang disewa.</div>
+        }
+
+        <a asp-controller="Fleet" asp-action="Index" class="caps mt-8 inline-block text-muted hover:text-gold">&larr; Back to fleet</a>
+    </div>
+</div>

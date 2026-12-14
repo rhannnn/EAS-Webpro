@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "My Bookings | Surabaya Prestige Motors";
+    var bookings = (PagedResult<Booking>)ViewBag.Bookings!;
+}
+<div class="mx-auto max-w-[1440px] px-5 py-12 lg:px-12">
+    <div class="caps text-gold">VIP Manifest</div>
+    <h1 class="mt-2 font-display text-5xl font-extrabold uppercase">My Bookings</h1>
+    <div class="mt-6"><partial name="_Flash" /></div>
+    <div class="card mt-8 overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left font-mono text-sm">
+            <thead class="caps border-b border-gold/20 text-muted">
+                <tr>
+                    <th class="p-4">Vehicle</th>
+                    <th class="p-4">Period</th>
+                    <th class="p-4">Total</th>
+                    <th class="p-4">Status</th>
+                    <th class="p-4"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (bookings.Count == 0)
+                {
+                    <tr><td colspan="5" class="p-6 text-muted">Belum ada booking.</td></tr>
+                }
+                else
+                {
+                    foreach (var booking in bookings)
+                    {
+                        <tr class="border-b border-white/5 odd:bg-carbon/30">
+                            <td class="p-4 font-body text-base">@booking.Car.Brand @booking.Car.Name</td>
+                            <td class="p-4">@Format.Date(booking.StartDate) - @Format.Date(booking.EndDate)</td>
+                            <td class="p-4 text-gold">@Format.Idr(booking.TotalPrice)</td>
+                            <td class="p-4 uppercase">@booking.Status</td>
+                            <td class="p-4 text-right">
+                                @if (booking.Status == BookingStatuses.Pending)
+                                {
+                                    <form asp-controller="Bookings" asp-action="Cancel" asp-route-id="@booking.Id" method="post">
+                                        <button class="btn-dark !px-3 !py-1 text-xs">Cancel</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="ViewBag.Pager" />
+</div>

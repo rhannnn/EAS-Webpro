@@ -1,0 +1,49 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Operations Hub | SPM Command";
+    var latestBookings = (List<Booking>)ViewBag.LatestBookings!;
+    var stats = new (string Label, string Value)[]
+    {
+        ("Total Fleet", ViewBag.TotalCars.ToString()),
+        ("Available", ViewBag.AvailableCars.ToString()),
+        ("Customers", ViewBag.TotalCustomers.ToString()),
+        ("Pending Bookings", ViewBag.PendingBookings.ToString()),
+        ("Revenue (IDR)", Format.Number((decimal)ViewBag.Revenue))
+    };
+}
+<div class="caps text-gold">Dispatch &amp; Fleet Core</div>
+<h1 class="mt-2 font-display text-4xl font-extrabold uppercase">Operations Hub</h1>
+
+<div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    @foreach (var stat in stats)
+    {
+        <div class="card p-5">
+            <div class="caps text-muted">@stat.Label</div>
+            <div class="mt-2 font-mono text-2xl font-bold text-gold">@stat.Value</div>
+        </div>
+    }
+</div>
+
+<div class="card mt-10 overflow-x-auto">
+    <div class="caps border-b border-gold/20 p-4 text-gold">Latest Bookings</div>
+    <table class="w-full min-w-[600px] text-left font-mono text-sm">
+        <tbody>
+            @if (latestBookings.Count == 0)
+            {
+                <tr><td class="p-6 text-muted">Belum ada booking.</td></tr>
+            }
+            else
+            {
+                foreach (var booking in latestBookings)
+                {
+                    <tr class="border-b border-white/5 odd:bg-carbon/30">
+                        <td class="p-4 font-body">@booking.User.Name</td>
+                        <td class="p-4">@booking.Car.Name</td>
+                        <td class="p-4 text-gold">@Format.Idr(booking.TotalPrice)</td>
+                        <td class="p-4 uppercase">@booking.Status</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

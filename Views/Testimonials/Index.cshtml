@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Testimonials | Surabaya Prestige Motors";
+    var testimonials = (PagedResult<Testimonial>)ViewBag.Testimonials!;
+    var authenticated = User.Identity?.IsAuthenticated == true;
+}
+<div class="mx-auto max-w-[1440px] px-5 py-12 lg:px-12">
+    <div class="caps text-gold">Client Voices</div>
+    <h1 class="mt-2 font-display text-5xl font-extrabold uppercase">Testimonials</h1>
+    <div class="mt-6"><partial name="_Flash" /></div>
+
+    @if (authenticated)
+    {
+        <form asp-controller="Testimonials" asp-action="Store" method="post" class="card mt-8 max-w-2xl space-y-4 p-6">
+            <div class="caps text-gold">Share Your Experience</div>
+            <div>
+                <label class="label">Rating</label>
+                <select name="rating" class="field">
+                    @for (var i = 5; i >= 1; i--)
+                    {
+                        <option value="@i">@i / 5</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="label">Comment</label>
+                <textarea name="comment" rows="3" maxlength="500" class="field" required></textarea>
+            </div>
+            <button class="btn-gold">Submit</button>
+        </form>
+    }
+    else
+    {
+        <p class="mt-8 text-muted"><a asp-controller="Auth" asp-action="ShowLogin" class="text-gold">Login</a> untuk menulis testimoni.</p>
+    }
+
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+        @if (testimonials.Count == 0)
+        {
+            <p class="text-muted">Belum ada testimoni.</p>
+        }
+        else
+        {
+            foreach (var testimonial in testimonials)
+            {
+                <partial name="_TestimonialCard" model="testimonial" />
+            }
+        }
+    </div>
+    <partial name="_Pager" model="ViewBag.Pager" />
+</div>

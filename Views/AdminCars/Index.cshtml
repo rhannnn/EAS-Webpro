@@ -1,0 +1,55 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Fleet Inventory | SPM Command";
+    var cars = (PagedResult<Car>)ViewBag.Cars!;
+}
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+        <div class="caps text-gold">Fleet Master Inventory</div>
+        <h1 class="mt-2 font-display text-4xl font-extrabold uppercase">Fleet Inventory</h1>
+    </div>
+    <a asp-controller="AdminCars" asp-action="Create" class="btn-gold">+ Add Vehicle</a>
+</div>
+
+<div class="card mt-8 overflow-x-auto">
+    <table class="w-full min-w-[800px] text-left font-mono text-sm">
+        <thead class="caps border-b border-gold/20 text-muted">
+            <tr>
+                <th class="p-4">Image</th>
+                <th class="p-4">Vehicle</th>
+                <th class="p-4">Category</th>
+                <th class="p-4">Rate / Day</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (cars.Count == 0)
+            {
+                <tr><td colspan="6" class="p-6 text-muted">Belum ada kendaraan.</td></tr>
+            }
+            else
+            {
+                foreach (var car in cars)
+                {
+                    <tr class="border-b border-white/5 odd:bg-carbon/30">
+                        <td class="p-4"><img src="@car.ImageUrl" class="h-12 w-20 rounded object-cover" alt=""></td>
+                        <td class="p-4 font-body text-base">@car.Brand @car.Name</td>
+                        <td class="p-4">@car.Category</td>
+                        <td class="p-4 text-gold">@Format.Idr(car.PricePerDay)</td>
+                        <td class="p-4 uppercase">@car.Status</td>
+                        <td class="p-4">
+                            <div class="flex justify-end gap-2">
+                                <a asp-controller="AdminCars" asp-action="Edit" asp-route-id="@car.Id" class="btn-dark !px-3 !py-1 text-xs">Edit</a>
+                                <form asp-controller="AdminCars" asp-action="Delete" asp-route-id="@car.Id" method="post" onsubmit="return confirm('Hapus kendaraan ini beserta gambarnya?')">
+                                    <button class="btn-dark !px-3 !py-1 text-xs !text-red-300">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="_Pager" model="ViewBag.Pager" />

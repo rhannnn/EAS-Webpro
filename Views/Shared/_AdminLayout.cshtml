@@ -1,0 +1,44 @@
+@{
+    Layout = null;
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var menu = new[]
+    {
+        new { Controller = "Admin", Action = "Dashboard", Label = "Operations Hub" },
+        new { Controller = "AdminCars", Action = "Index", Label = "Fleet Inventory" },
+        new { Controller = "AdminBookings", Action = "Index", Label = "VIP Manifest" }
+    };
+}
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <partial name="_Head" />
+    <title>@(ViewData["Title"] ?? "SPM Command")</title>
+</head>
+<body class="min-h-screen lg:flex">
+    <aside class="border-b border-gold/15 bg-panel p-5 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
+        <div class="font-display text-xl font-extrabold uppercase leading-tight">SPM Command
+            <span class="caps block text-[10px] text-gold">Ops &amp; Telemetry</span>
+        </div>
+        <nav class="mt-8 flex gap-2 overflow-x-auto lg:flex-col">
+            @foreach (var item in menu)
+            {
+                var active = currentController == item.Controller;
+                <a asp-controller="@item.Controller" asp-action="@item.Action"
+                   class="whitespace-nowrap rounded px-4 py-3 text-sm @(active ? "bg-gradient-to-b from-champagne to-bronze font-semibold text-void" : "text-muted hover:bg-carbon")">
+                    @item.Label
+                </a>
+            }
+        </nav>
+        <div class="mt-8 space-y-3">
+            <a asp-controller="Home" asp-action="Index" class="caps block text-muted hover:text-gold">&larr; Return to public atelier</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post">
+                <button class="caps text-muted hover:text-gold">Logout</button>
+            </form>
+        </div>
+    </aside>
+    <main class="flex-1 p-5 lg:p-10">
+        <partial name="_Flash" />
+        @RenderBody()
+    </main>
+</body>
+</html>

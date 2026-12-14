@@ -1,0 +1,129 @@
+@{
+    ViewData["Title"] = "Fleet | Surabaya Prestige Motors";
+    var cars = (PagedResult<Car>)ViewBag.Cars!;
+    var categories = (string[])ViewBag.Categories!;
+    var search = ViewBag.Search?.ToString() ?? "";
+    var category = ViewBag.Category?.ToString() ?? "";
+    var sort = ViewBag.Sort?.ToString() ?? "";
+}
+<div class="mx-auto max-w-[1440px] px-5 py-12 lg:px-12"
+     x-data="{
+        open: false,
+        car: {},
+        start: '',
+        end: '',
+        pick(c) { this.car = c; this.open = true; },
+        get days() {
+            if (!this.start || !this.end) return 0;
+            const d = (new Date(this.end) - new Date(this.start)) / 86400000 + 1;
+            return d > 0 ? d : 0;
+        },
+        get total() { return this.days * (this.car.price || 0); },
+        idr(n) { return 'IDR ' + new Intl.NumberFormat('id-ID').format(n); }
+     }">
+    <div class="caps text-gold">Fleet Registry</div>
+    <h1 class="mt-2 font-display text-5xl font-extrabold uppercase">The Fleet</h1>
+    <div class="mt-6"><partial name="_Flash" /></div>
+
+    <form method="get" class="card mt-8 grid gap-4 p-5 md:grid-cols-4">
+        <div class="md:col-span-2">
+            <label class="label">Search</label>
+            <input type="text" name="search" value="@search" placeholder="Nama atau merek" class="field">
+        </div>
+        <div>
+            <label class="label">Category</label>
+            <select name="category" class="field">
+                <option value="">All</option>
+                @foreach (var item in categories)
+                {
+                    if (category == item)
+                    {
+                        <option value="@item" selected>@item</option>
+                    }
+                    else
+                    {
+                        <option value="@item">@item</option>
+                    }
+                }
+            </select>
+        </div>
+        <div>
+            <label class="label">Sort</label>
+            <select name="sort" class="field">
+                <option value="">Newest</option>
+                @if (sort == "price_asc")
+                {
+                    <option value="price_asc" selected>Price: Low to High</option>
+                }
+                else
+                {
+                    <option value="price_asc">Price: Low to High</option>
+                }
+                @if (sort == "price_desc")
+                {
+                    <option value="price_desc" selected>Price: High to Low</option>
+                }
+                else
+                {
+                    <option value="price_desc">Price: High to Low</option>
+                }
+            </select>
+        </div>
+        <div class="md:col-span-4">
+            <button class="btn-gold">Filter</button>
+            <a asp-controller="Fleet" asp-action="Index" class="btn-dark ml-2">Reset</a>
+        </div>
+    </form>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        @if (cars.Count == 0)
+        {
+            <p class="text-muted">Kendaraan tidak ditemukan.</p>
+        }
+        else
+        {
+            foreach (var car in cars)
+            {
+                await Html.RenderPartialAsync("_CarCard", car, new ViewDataDictionary(ViewData) { ["modal"] = true });
+            }
+        }
+    </div>
+
+    <partial name="_Pager" model="ViewBag.Pager" />
+
+    <div x-cloak x-show="open" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" x-on:keydown.escape.window="open = false">
+        <div x-on:click.outside="open = false" class="card max-h-[92vh] w-full max-w-lg overflow-y-auto bg-panel p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <div class="caps text-gold">VIP Reservation Console</div>
+                    <h3 class="mt-1 font-display text-2xl font-bold uppercase" x-text="car.name"></h3>
+                    <div class="font-mono text-sm text-champagne" x-text="idr(car.price || 0) + ' / day'"></div>
+                </div>
+                <button type="button" x-on:click="open = false" class="text-2xl text-muted hover:text-gold">&times;</button>
+            </div>
+            <form method="post" x-bind:action="'/fleet/' + car.id + '/book'" class="mt-6 space-y-5">
+                @Html.AntiForgeryToken()
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="label">Commence</label>
+                        <input type="date" name="startDate" x-model="start" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="field" required>
+                    </div>
+                    <div>
+                        <label class="label">Conclude</label>
+                        <input type="date" name="endDate" x-model="end" x-bind:min="start" class="field" required>
+                    </div>
+                </div>
+                <div class="rounded border border-gold/20 bg-void p-4">
+                    <div class="flex justify-between font-mono text-sm text-muted">
+                        <span>Duration</span><span x-text="days + ' day(s)'"></span>
+                    </div>
+                    <div class="mt-2 flex items-end justify-between">
+                        <span class="caps text-muted">Net Charter Total</span>
+                        <span class="font-mono text-xl font-bold text-gold" x-text="idr(total)"></span>
+                    </div>
+                </div>
+                <button class="btn-gold w-full" x-bind:disabled="days === 0">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+</div>

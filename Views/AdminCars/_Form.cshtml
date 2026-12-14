@@ -1,0 +1,54 @@
+@model CarFormViewModel
+@{
+    var categories = (string[])ViewBag.Categories!;
+    var existing = ViewBag.Car as Car;
+}
+<div class="grid gap-5 md:grid-cols-2">
+    <div>
+        <label asp-for="Name" class="label">Nama Kendaraan</label>
+        <input asp-for="Name" class="field" required>
+    </div>
+    <div>
+        <label asp-for="Brand" class="label">Brand</label>
+        <input asp-for="Brand" class="field" required>
+    </div>
+    <div>
+        <label asp-for="Category" class="label">Category</label>
+        <select asp-for="Category" class="field">
+            @foreach (var category in categories)
+            {
+                <option value="@category">@category</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label asp-for="Status" class="label">Status</label>
+        <select asp-for="Status" class="field">
+            <option value="available">Available</option>
+            <option value="rented">Rented</option>
+        </select>
+    </div>
+    <div>
+        <label asp-for="Hp" class="label">Engine Power (BHP)</label>
+        <input asp-for="Hp" type="number" class="field" required>
+    </div>
+    <div>
+        <label asp-for="TopSpeed" class="label">Top Speed (KM/H)</label>
+        <input asp-for="TopSpeed" type="number" class="field" required>
+    </div>
+    <div class="md:col-span-2">
+        <label asp-for="PricePerDay" class="label">Daily Tariff (IDR)</label>
+        <input asp-for="PricePerDay" type="number" step="1" class="field" required>
+    </div>
+    <div class="md:col-span-2"
+         x-data="{ preview: '@(existing?.ImageUrl ?? "")' }">
+        <label asp-for="Image" class="label">Vehicle Image (JPG/PNG/WEBP, max 2MB)</label>
+        <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" class="field"
+               x-on:change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : preview">
+        <img x-show="preview" x-bind:src="preview" class="mt-4 max-h-56 rounded border border-gold/20">
+    </div>
+</div>
+<div class="mt-8 flex gap-3">
+    <a asp-controller="AdminCars" asp-action="Index" class="btn-dark">Cancel</a>
+    <button class="btn-gold">Save Vehicle</button>
+</div>

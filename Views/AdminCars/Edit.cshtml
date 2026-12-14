@@ -1,0 +1,12 @@
+@model CarFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Vehicle | SPM Command";
+    var car = (Car)ViewBag.Car!;
+}
+<div class="caps text-gold">Fleet Master Inventory Registry</div>
+<h1 class="mt-2 font-display text-4xl font-extrabold uppercase">Edit @car.Name</h1>
+<div class="mt-6"><partial name="_Flash" /></div>
+<form asp-controller="AdminCars" asp-action="Update" asp-route-id="@car.Id" method="post" enctype="multipart/form-data" class="card mt-8 max-w-4xl p-6">
+    <partial name="_Form" model="Model" />
+</form>

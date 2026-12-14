@@ -1,0 +1,58 @@
+@model Car
+@{
+    var car = Model;
+    var modal = ViewData["modal"] as bool? ?? false;
+    var authenticated = User.Identity?.IsAuthenticated == true;
+    var selection = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        id = car.Id,
+        name = car.Name,
+        price = (double)car.PricePerDay
+    });
+}
+<article class="card group overflow-hidden transition hover:shadow-[0_0_35px_-8px_rgba(212,175,55,0.35)]">
+    <a asp-controller="Fleet" asp-action="Show" asp-route-id="@car.Id" class="relative block aspect-[16/10] overflow-hidden bg-carbon">
+        <img src="@car.ImageUrl" alt="@car.Name" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+        <span class="caps absolute left-3 top-3 rounded bg-void/80 px-2 py-1 text-gold">@car.Category</span>
+        <span class="caps absolute right-3 top-3 rounded px-2 py-1 @(car.Status == "available" ? "bg-gold text-void" : "bg-red-500/80 text-white")">@car.Status</span>
+    </a>
+    <div class="p-5">
+        <div class="caps text-bronze">@car.Brand</div>
+        <h3 class="mt-1 font-display text-2xl font-bold uppercase leading-tight">@car.Name</h3>
+        <div class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded border border-white/5 bg-white/5 text-center">
+            <div class="bg-panel p-3">
+                <div class="caps text-muted">Power</div>
+                <div class="font-mono text-sm font-bold text-gold">@car.Hp BHP</div>
+            </div>
+            <div class="bg-panel p-3">
+                <div class="caps text-muted">V-Max</div>
+                <div class="font-mono text-sm font-bold text-gold">@car.TopSpeed KM/H</div>
+            </div>
+        </div>
+        <div class="mt-5 flex items-end justify-between gap-3">
+            <div>
+                <div class="caps text-muted">Rate Daily</div>
+                <div class="font-mono text-lg font-bold text-gold">@Format.Idr(car.PricePerDay)</div>
+            </div>
+            @if (modal)
+            {
+                if (authenticated)
+                {
+                    <button type="button"
+                            x-on:click='pick(@Html.Raw(selection))'
+                            class="btn-gold !px-4 !py-2 text-xs @(car.Status != "available" ? "pointer-events-none opacity-40" : "")">
+                        Book Vehicle
+                    </button>
+                }
+                else
+                {
+                    <a asp-controller="Auth" asp-action="ShowLogin" class="btn-gold !px-4 !py-2 text-xs">Login to Book</a>
+                }
+            }
+            else
+            {
+                <a asp-controller="Fleet" asp-action="Show" asp-route-id="@car.Id" class="btn-dark !px-4 !py-2 text-xs">Details</a>
+            }
+        </div>
+    </div>
+</article>

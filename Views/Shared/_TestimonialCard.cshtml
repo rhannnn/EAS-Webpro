@@ -1,0 +1,6 @@
+@model Testimonial
+<div class="card p-6">
+    <div class="font-mono text-gold">@(new string('★', Model.Rating))<span class="text-white/20">@(new string('★', 5 - Model.Rating))</span></div>
+    <p class="mt-4 italic text-muted">"@Model.Comment"</p>
+    <div class="caps mt-5 text-ink">@Model.UserName</div>
+</div>

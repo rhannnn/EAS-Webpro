@@ -1,0 +1,26 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login | Surabaya Prestige Motors";
+}
+<div class="mx-auto max-w-md px-5 py-16">
+    <div class="card p-8">
+        <div class="caps text-gold">Private Access</div>
+        <h1 class="mt-2 font-display text-3xl font-extrabold uppercase">Login</h1>
+        <div class="mt-6"><partial name="_Flash" /></div>
+        <form asp-controller="Auth" asp-action="Login" method="post" class="space-y-5">
+            <div>
+                <label asp-for="Email" class="label">Email</label>
+                <input asp-for="Email" class="field" required autofocus>
+            </div>
+            <div>
+                <label asp-for="Password" class="label">Password</label>
+                <input asp-for="Password" class="field" required>
+            </div>
+            <label class="flex items-center gap-2 text-sm text-muted">
+                <input type="checkbox" name="Remember" value="true" class="accent-yellow-500"> Remember me
+            </label>
+            <button class="btn-gold w-full">Login</button>
+        </form>
+        <p class="mt-6 text-sm text-muted">Belum punya akun? <a asp-controller="Auth" asp-action="ShowRegister" class="text-gold">Register</a></p>
+    </div>
+</div>

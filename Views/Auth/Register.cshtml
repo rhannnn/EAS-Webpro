@@ -1,0 +1,31 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register | Surabaya Prestige Motors";
+}
+<div class="mx-auto max-w-md px-5 py-16">
+    <div class="card p-8">
+        <div class="caps text-gold">New Member</div>
+        <h1 class="mt-2 font-display text-3xl font-extrabold uppercase">Register</h1>
+        <div class="mt-6"><partial name="_Flash" /></div>
+        <form asp-controller="Auth" asp-action="Register" method="post" class="space-y-5">
+            <div>
+                <label asp-for="Name" class="label">Nama Lengkap</label>
+                <input asp-for="Name" class="field" required>
+            </div>
+            <div>
+                <label asp-for="Email" class="label">Email</label>
+                <input asp-for="Email" class="field" required>
+            </div>
+            <div>
+                <label asp-for="Password" class="label">Password</label>
+                <input asp-for="Password" class="field" required>
+            </div>
+            <div>
+                <label asp-for="ConfirmPassword" class="label">Konfirmasi Password</label>
+                <input asp-for="ConfirmPassword" class="field" required>
+            </div>
+            <button class="btn-gold w-full">Create Account</button>
+        </form>
+        <p class="mt-6 text-sm text-muted">Sudah punya akun? <a asp-controller="Auth" asp-action="ShowLogin" class="text-gold">Login</a></p>
+    </div>
+</div>

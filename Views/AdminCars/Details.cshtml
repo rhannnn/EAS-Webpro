@@ -1,0 +1,17 @@
+@model Car
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Name + " | SPM Command";
+}
+<div class="caps text-gold">@Model.Brand // @Model.Category</div>
+<h1 class="mt-2 font-display text-4xl font-extrabold uppercase">@Model.Name</h1>
+<div class="card mt-8 max-w-3xl overflow-hidden">
+    <img src="@Model.ImageUrl" alt="@Model.Name" class="w-full">
+    <div class="grid grid-cols-2 gap-4 p-6 font-mono text-sm">
+        <div><span class="text-muted">BHP</span> <span class="text-gold">@Model.Hp</span></div>
+        <div><span class="text-muted">V-MAX</span> <span class="text-gold">@Model.TopSpeed KM/H</span></div>
+        <div><span class="text-muted">STATUS</span> <span class="uppercase text-gold">@Model.Status</span></div>
+        <div><span class="text-muted">RATE</span> <span class="text-gold">@Format.Idr(Model.PricePerDay)</span></div>
+    </div>
+</div>
+<a asp-controller="AdminCars" asp-action="Index" class="btn-dark mt-6">Back</a>

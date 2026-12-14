@@ -1,0 +1,27 @@
+@{
+    var errors = ViewData.ModelState.Values
+        .SelectMany(entry => entry.Errors)
+        .Select(error => error.ErrorMessage)
+        .Where(message => !string.IsNullOrWhiteSpace(message))
+        .ToList();
+}
+
+@if (TempData["success"] is string success)
+{
+    <div class="mb-6 rounded border border-gold/40 bg-gold/10 px-4 py-3 font-mono text-sm text-champagne">@success</div>
+}
+
+@if (TempData["error"] is string error)
+{
+    <div class="mb-6 rounded border border-red-400/40 bg-red-500/10 px-4 py-3 font-mono text-sm text-red-300">@error</div>
+}
+
+@if (errors.Count > 0)
+{
+    <div class="mb-6 rounded border border-red-400/40 bg-red-500/10 px-4 py-3 font-mono text-sm text-red-300">
+        @foreach (var message in errors)
+        {
+            <div>@message</div>
+        }
+    </div>
+}

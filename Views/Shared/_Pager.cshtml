@@ -1,0 +1,31 @@
+@model PagerViewModel
+@if (Model.TotalPages > 1)
+{
+    Func<int, string> url = target =>
+    {
+        var parts = new List<string> { "page=" + target };
+        foreach (var pair in Model.Query.Where(item => !string.IsNullOrEmpty(item.Value)))
+        {
+            parts.Add(Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value!));
+        }
+        return Model.BasePath + "?" + string.Join("&", parts);
+    };
+
+    <nav class="mt-8 flex flex-wrap items-center gap-2 font-mono text-sm">
+        @if (Model.Page > 1)
+        {
+            <a href="@url(Model.Page - 1)" class="rounded border border-gold/30 px-3 py-2 text-muted hover:border-gold hover:text-gold">&larr; Prev</a>
+        }
+        @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+        {
+            <a href="@url(pageNumber)"
+               class="rounded border px-3 py-2 @(pageNumber == Model.Page ? "border-gold bg-gold font-bold text-void" : "border-gold/30 text-muted hover:border-gold hover:text-gold")">
+                @pageNumber
+            </a>
+        }
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a href="@url(Model.Page + 1)" class="rounded border border-gold/30 px-3 py-2 text-muted hover:border-gold hover:text-gold">Next &rarr;</a>
+        }
+    </nav>
+}
